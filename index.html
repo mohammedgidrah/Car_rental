@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>إدارة محل تأجير السيارات</title>
-<meta name="claude:search" content="نظام إدارة لمحل تأجير سيارات باللغة العربية. يسجّل السيارات ومواصفاتها وموعد غيار الزيت والكمبيالة (الجير)، والحجوزات مع اسم المستأجر وموعد الاستلام والتسليم والمبلغ المستحق، وصفحة منفصلة للدخل والمصاريف. يشبه برامج إدارة الأساطيل ودفاتر الحسابات.">
+<meta name="claude:search" content="نظام إدارة لمحل تأجير سيارات باللغة العربية. يسجّل السيارات ومواصفاتها وموعد غيار الزيت والكمبيالة ، والحجوزات مع اسم المستأجر وموعد الاستلام والتسليم والمبلغ المستحق، وصفحة منفصلة للدخل والمصاريف. يشبه برامج إدارة الأساطيل ودفاتر الحسابات.">
 <style>
 :root{--bg:#f5f6f4;--card:#fff;--ink:#1d2623;--mute:#6b7773;--line:#e1e5e2;--acc:#0f766e;--acc2:#e6f4f2;--red:#b42318;--red2:#fdecea;--amb:#a15c07;--amb2:#fff3dc;--grn:#17663a;--grn2:#e3f5ea}
 @media(prefers-color-scheme:dark){:root{--bg:#141817;--card:#1d2322;--ink:#eaf0ee;--mute:#9aa8a3;--line:#2d3634;--acc:#2dd4bf;--acc2:#163532;--red:#ff8a80;--red2:#3a1f1c;--amb:#f5b95a;--amb2:#3a2d14;--grn:#6fd69a;--grn2:#16301f}}
@@ -160,7 +160,7 @@ function carForm(c){
     {k:'color',label:'اللون'},
     {k:'price',label:'سعر الإيجار اليومي (د.أ)',type:'number',step:'0.5'},
     {k:'oil',label:'موعد غيار الزيت',type:'date'},
-    {k:'gear',label:'موعد الكمبيالة (الجير)',type:'date'},
+    {k:'gear',label:'موعد الكمبيالة ',type:'date'},
     {k:'specs',label:'مواصفات / ملاحظات (رقم الشاصي، المحرك، الفحص، الترخيص...)',type:'textarea',full:1}
   ],onSave:async o=>{
     if(data.cars.some(x=>x.plate===o.plate&&x.id!==c?.id))return'رقم السيارة موجود مسبقاً';
