@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة محل تأجير السيارات</title>
+<meta name="claude:search" content="نظام إدارة لمحل تأجير سيارات باللغة العربية. يسجّل السيارات ومواصفاتها وموعد غيار الزيت والكمبيالة (الجير)، والحجوزات مع اسم المستأجر وموعد الاستلام والتسليم والمبلغ المستحق، وصفحة منفصلة للدخل والمصاريف. يشبه برامج إدارة الأساطيل ودفاتر الحسابات.">
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#1d2623;--mute:#6b7773;--line:#e1e5e2;--acc:#0f766e;--acc2:#e6f4f2;--red:#b42318;--red2:#fdecea;--amb:#a15c07;--amb2:#fff3dc;--grn:#17663a;--grn2:#e3f5ea}
+@media(prefers-color-scheme:dark){:root{--bg:#141817;--card:#1d2322;--ink:#eaf0ee;--mute:#9aa8a3;--line:#2d3634;--acc:#2dd4bf;--acc2:#163532;--red:#ff8a80;--red2:#3a1f1c;--amb:#f5b95a;--amb2:#3a2d14;--grn:#6fd69a;--grn2:#16301f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
+.top h1{font-size:19px;margin:0;flex:1;min-width:150px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(prefers-color-scheme:dark){nav button.on{color:#06201d}}
+</style>
+<header><div class="wrap">
+<div class="top"><h1>🚗 إدارة تأجير السيارات</h1><span id="mode" style="font-size:12px;color:var(--mute)"></span></div>
+<nav id="nav"></nav>
+</div></header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+h2{font-size:18px;margin:0 0 12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.grow{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card small{color:var(--mute);display:block;font-size:12px}
+.card b{font-size:22px;display:block;margin-top:2px}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(prefers-color-scheme:dark){.btn.pri{color:#06201d}}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.del{color:var(--red)}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;white-space:nowrap}
+.t-red{background:var(--red2);color:var(--red)}.t-amb{background:var(--amb2);color:var(--amb)}.t-grn{background:var(--grn2);color:var(--grn)}.t-gray{background:var(--bg);color:var(--mute);border:1px solid var(--line)}.t-acc{background:var(--acc2);color:var(--acc)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.al{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.al span:first-child{font-size:18px}
+select,input,textarea{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.chips button.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.spec{color:var(--mute);font-size:12px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto;z-index:20}
+.dlg{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:520px;border:1px solid var(--line)}
+.dlg h3{margin:0 0 12px;font-size:17px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg label{font-size:12px;color:var(--mute);display:block}
+.fg .full{grid-column:1/-1}
+@media(max-width:480px){.fg{grid-template-columns:1fr}}
+.dlg .acts{display:flex;gap:8px;margin-top:14px;justify-content:flex-start}
+.err{color:var(--red);font-size:13px;margin-top:8px}
+</style>
+<main id="main"></main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowStr=()=>{const d=new Date();return todayStr()+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const dnum=s=>{const[y,m,d]=s.slice(0,10).split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const daysTo=s=>s?dnum(s)-dnum(todayStr()):null;
+const fmtDT=s=>s?s.replace('T','  '):'—';
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n};
+const money=n=>(Math.round(num(n)*100)/100).toLocaleString('en')+' د.أ';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- التخزين ---------- */
+const data={cars:[],rentals:[],tx:[]};
+const COL={cars:'cars',rentals:'rentals',tx:'transactions'};
+let dbh=null;
+const LS='carshop-v1';
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){data.cars=j.cars||[];data.rentals=j.rentals||[];data.tx=j.tx||[]}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}}
+async function put(k,o){
+  if(dbh){try{await dbh.doc(COL[k]+'/'+o.id).set(o)}catch(e){toast('تعذّر الحفظ')}}
+  else{const i=data[k].findIndex(x=>x.id===o.id);if(i<0)data[k].push(o);else data[k][i]=o;lsSave();render()}
+}
+async function del(k,id){
+  if(dbh){try{await dbh.doc(COL[k]+'/'+id).delete()}catch(e){toast('تعذّر الحذف')}}
+  else{data[k]=data[k].filter(x=>x.id!==id);lsSave();render()}
+}
+function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;z-index:50;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+
+/* ---------- حسابات ---------- */
+const carById=id=>data.cars.find(c=>c.id===id);
+const carLabel=c=>c?(c.name+' — '+c.plate):'(سيارة محذوفة)';
+function rStatus(r){
+  if(r.returned)return'done';
+  const n=nowStr();
+  if(r.end<n)return'late';
+  if(r.start>n)return'soon';
+  return'active';
+}
+const ST={active:['جارية','t-acc'],soon:['قادمة','t-gray'],late:['متأخرة','t-red'],done:['منتهية','t-grn']};
+const due=r=>Math.max(0,num(r.total)-num(r.paid));
+function carRented(c){return data.rentals.some(r=>r.carId===c.id&&['active','late'].includes(rStatus(r)))}
+function svcTag(d){
+  if(!d)return'<span class="tag t-gray">غير محدد</span>';
+  const n=daysTo(d);
+  if(n<0)return`<span class="tag t-red">متأخر ${-n} يوم</span>`;
+  if(n===0)return'<span class="tag t-red">اليوم</span>';
+  if(n<=14)return`<span class="tag t-amb">بعد ${n} يوم</span>`;
+  return`<span class="tag t-grn">بعد ${n} يوم</span>`;
+}
+
+/* ---------- نموذج عام ---------- */
+function openForm({title,fields,init={},onSave,okText='حفظ'}){
+  const ov=document.createElement('div');ov.className='ov';
+  const f=fields.map(x=>{
+    const v=init[x.k]??x.def??'';
+    let inp;
+    if(x.type==='select')inp=`<select id="f_${x.k}">${x.options.map(o=>`<option value="${esc(o[0])}"${o[0]===v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+    else if(x.type==='textarea')inp=`<textarea id="f_${x.k}" rows="2">${esc(v)}</textarea>`;
+    else inp=`<input id="f_${x.k}" type="${x.type||'text'}" value="${esc(v)}"${x.step?` step="${x.step}"`:''}${x.list?` list="l_${x.k}"`:''}>`+(x.list?`<datalist id="l_${x.k}">${x.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:'');
+    return`<div class="${x.full?'full':''}"><label for="f_${x.k}">${esc(x.label)}</label>${inp}</div>`;
+  }).join('');
+  ov.innerHTML=`<div class="dlg"><h3>${esc(title)}</h3><div class="fg">${f}</div><div class="err" id="ferr"></div><div class="acts"><button class="btn pri" id="fok">${esc(okText)}</button><button class="btn" id="fno">إلغاء</button></div></div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  ov.querySelector('#fno').onclick=close;
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
+  const get=()=>{const o={};fields.forEach(x=>o[x.k]=ov.querySelector('#f_'+x.k).value.trim());return o};
+  ov.querySelector('#fok').onclick=async()=>{
+    const o=get();
+    for(const x of fields){if(x.req&&!o[x.k]){ov.querySelector('#ferr').textContent='الرجاء تعبئة: '+x.label;return}}
+    const msg=await onSave(o);
+    if(msg){ov.querySelector('#ferr').textContent=msg;return}
+    close();
+  };
+  return ov;
+}
+
+/* ---------- السيارات ---------- */
+function carForm(c){
+  openForm({title:c?'تعديل سيارة':'إضافة سيارة',init:c||{},fields:[
+    {k:'name',label:'اسم / موديل السيارة',req:1,full:1},
+    {k:'plate',label:'رقم السيارة (اللوحة)',req:1},
+    {k:'year',label:'سنة الصنع',type:'number'},
+    {k:'color',label:'اللون'},
+    {k:'price',label:'سعر الإيجار اليومي (د.أ)',type:'number',step:'0.5'},
+    {k:'oil',label:'موعد غيار الزيت',type:'date'},
+    {k:'gear',label:'موعد الكمبيالة (الجير)',type:'date'},
+    {k:'specs',label:'مواصفات / ملاحظات (رقم الشاصي، المحرك، الفحص، الترخيص...)',type:'textarea',full:1}
+  ],onSave:async o=>{
+    if(data.cars.some(x=>x.plate===o.plate&&x.id!==c?.id))return'رقم السيارة موجود مسبقاً';
+    await put('cars',{...(c||{}),...o,id:c?.id||uid()});
+  }});
+}
+function renderCars(){
+  const rows=data.cars.map(c=>`<tr>
+    <td><b>${esc(c.name)}</b><div class="spec">${esc([c.year,c.color].filter(Boolean).join(' • '))}</div></td>
+    <td dir="ltr" style="text-align:right">${esc(c.plate)}</td>
+    <td>${c.price?money(c.price):'—'}</td>
+    <td>${esc(c.oil||'—')}<br>${svcTag(c.oil)}</td>
+    <td>${esc(c.gear||'—')}<br>${svcTag(c.gear)}</td>
+    <td>${carRented(c)?'<span class="tag t-acc">مؤجرة الآن</span>':'<span class="tag t-grn">متاحة</span>'}</td>
+    <td class="spec" style="max-width:200px">${esc(c.specs||'')}</td>
+    <td style="white-space:nowrap"><button class="btn sm" data-a="car-edit" data-id="${c.id}">تعديل</button> <button class="btn sm" data-a="car-oil" data-id="${c.id}" title="تم غيار الزيت">زيت ✓</button> <button class="btn sm del" data-a="car-del" data-id="${c.id}">حذف</button></td></tr>`).join('');
+  return`<div class="row"><h2 class="grow" style="margin:0">السيارات (${data.cars.length})</h2><button class="btn pri" data-a="car-add">+ إضافة سيارة</button></div>
+  <div class="tbl">${data.cars.length?`<table><thead><tr><th>السيارة</th><th>رقم السيارة</th><th>الإيجار اليومي</th><th>غيار الزيت</th><th>الكمبيالة</th><th>الحالة</th><th>المواصفات</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">لا توجد سيارات بعد. اضغط «إضافة سيارة».</div>'}</div>`;
+}
+
+/* ---------- الحجوزات ---------- */
+let rFilter='all';
+function rentalForm(r){
+  if(!data.cars.length){toast('أضف سيارة أولاً');return}
+  const ov=openForm({title:r?'تعديل حجز':'حجز جديد',init:r||{start:nowStr()},fields:[
+    {k:'carId',label:'السيارة',type:'select',options:data.cars.map(c=>[c.id,carLabel(c)]),full:1},
+    {k:'renter',label:'اسم المستأجر',req:1},
+    {k:'phone',label:'رقم الهاتف',type:'tel'},
+    {k:'start',label:'موعد استلام السيارة',type:'datetime-local',req:1},
+    {k:'end',label:'موعد تسليم السيارة',type:'datetime-local',req:1},
+    {k:'total',label:'إجمالي الإيجار (د.أ)',type:'number',step:'0.5',req:1},
+    ...(r?[]:[{k:'paid',label:'المدفوع مقدماً (د.أ)',type:'number',step:'0.5'}]),
+    {k:'note',label:'ملاحظات',type:'textarea',full:1}
+  ],onSave:async o=>{
+    if(o.end<=o.start)return'موعد التسليم يجب أن يكون بعد موعد الاستلام';
+    const clash=data.rentals.find(x=>x.id!==r?.id&&!x.returned&&x.carId===o.carId&&x.start<o.end&&x.end>o.start);
+    if(clash)return'هذه السيارة محجوزة في نفس الفترة للمستأجر: '+clash.renter;
+    const id=r?.id||uid();
+    const paid=r?r.paid:num(o.paid);
+    await put('rentals',{...(r||{}),carId:o.carId,renter:o.renter,phone:o.phone,start:o.start,end:o.end,total:num(o.total),paid:paid||0,note:o.note,id,returned:r?.returned||false});
+    if(!r&&paid>0)await put('tx',{id:uid(),type:'in',date:todayStr(),amount:paid,cat:'إيجار',desc:'دفعة مقدمة — '+o.renter,rentalId:id});
+  }});
+  let touched=!!r;
+  const tot=ov.querySelector('#f_total');
+  tot.addEventListener('input',()=>touched=true);
+  const auto=()=>{
+    if(touched)return;
+    const c=carById(ov.querySelector('#f_carId').value),s=ov.querySelector('#f_start').value,e=ov.querySelector('#f_end').value;
+    if(c&&c.price&&s&&e&&e>s){const days=Math.max(1,Math.ceil((new Date(e)-new Date(s))/864e5));tot.value=days*num(c.price)}
+  };
+  ['f_carId','f_start','f_end'].forEach(i=>ov.querySelector('#'+i).addEventListener('change',auto));
+}
+function payForm(r){
+  openForm({title:'تسجيل دفعة — '+r.renter,okText:'تسجيل',init:{amount:due(r),date:todayStr()},fields:[
+    {k:'amount',label:'المبلغ (د.أ)',type:'number',step:'0.5',req:1},
+    {k:'date',label:'التاريخ',type:'date',req:1}
+  ],onSave:async o=>{
+    const a=num(o.amount);if(a<=0)return'أدخل مبلغاً صحيحاً';
+    await put('rentals',{...r,paid:num(r.paid)+a});
+    await put('tx',{id:uid(),type:'in',date:o.date,amount:a,cat:'إيجار',desc:'دفعة — '+r.renter,rentalId:r.id});
+  }});
+}
+function renderRentals(){
+  const list=data.rentals.map(r=>({r,s:rStatus(r)})).filter(x=>rFilter==='all'||x.s===rFilter||(rFilter==='due'&&due(x.r)>0)).sort((a,b)=>b.r.start.localeCompare(a.r.start));
+  const chips=[['all','الكل'],['active','جارية'],['soon','قادمة'],['late','متأخرة'],['due','عليها مبلغ'],['done','منتهية']].map(([k,l])=>`<button data-a="rf" data-id="${k}" class="${rFilter===k?'on':''}">${l}</button>`).join('');
+  const rows=list.map(({r,s})=>`<tr>
+    <td><b>${esc(r.renter)}</b><div class="spec" dir="ltr" style="text-align:right">${esc(r.phone||'')}</div></td>
+    <td>${esc(carLabel(carById(r.carId)))}</td>
+    <td>${fmtDT(r.start)}</td><td>${fmtDT(r.end)}</td>
+    <td>${money(r.total)}<div class="spec">مدفوع: ${money(r.paid)}</div></td>
+    <td>${due(r)>0?`<b class="neg">${money(due(r))}</b>`:'<span class="tag t-grn">مسدّد</span>'}</td>
+    <td><span class="tag ${ST[s][1]}">${ST[s][0]}</span></td>
+    <td style="white-space:nowrap">${due(r)>0?`<button class="btn sm" data-a="r-pay" data-id="${r.id}">+ دفعة</button> `:''}${r.returned?'':`<button class="btn sm" data-a="r-ret" data-id="${r.id}">تم التسليم</button> `}<button class="btn sm" data-a="r-edit" data-id="${r.id}">تعديل</button> <button class="btn sm del" data-a="r-del" data-id="${r.id}">حذف</button></td></tr>`).join('');
+  return`<div class="row"><h2 class="grow" style="margin:0">الحجوزات</h2><button class="btn pri" data-a="r-add">+ حجز جديد</button></div>
+  <div class="chips" style="margin-bottom:12px">${chips}</div>
+  <div class="tbl">${list.length?`<table><thead><tr><th>المستأجر</th><th>السيارة</th><th>الاستلام</th><th>التسليم</th><th>الإيجار</th><th>المبلغ المستحق</th><th>الحالة</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">لا توجد حجوزات في هذا العرض.</div>'}</div>`;
+}
+
+/* ---------- الدخل والمصاريف ---------- */
+let mMonth=todayStr().slice(0,7);
+const CAT_IN=['إيجار','تأمين مسترد','أخرى'];
+const CAT_OUT=['صيانة','زيت','كمبيالة / جير','وقود','غسيل','ترخيص وتأمين','رواتب','إيجار المحل','أخرى'];
+function txForm(type,t){
+  openForm({title:t?'تعديل':(type==='in'?'إضافة دخل':'إضافة مصروف'),init:t||{date:todayStr()},fields:[
+    {k:'amount',label:'المبلغ (د.أ)',type:'number',step:'0.5',req:1},
+    {k:'date',label:'التاريخ',type:'date',req:1},
+    {k:'cat',label:'التصنيف',list:type==='in'?CAT_IN:CAT_OUT},
+    {k:'desc',label:'البيان / الوصف',full:1}
+  ],onSave:async o=>{
+    if(num(o.amount)<=0)return'أدخل مبلغاً صحيحاً';
+    await put('tx',{...(t||{}),type,id:t?.id||uid(),amount:num(o.amount),date:o.date,cat:o.cat,desc:o.desc});
+  }});
+}
+function renderMoney(){
+  const all=data.tx.filter(t=>!mMonth||t.date.startsWith(mMonth)).sort((a,b)=>b.date.localeCompare(a.date));
+  const inc=all.filter(t=>t.type==='in').reduce((s,t)=>s+num(t.amount),0);
+  const exp=all.filter(t=>t.type==='out').reduce((s,t)=>s+num(t.amount),0);
+  const rows=all.map(t=>`<tr><td>${esc(t.date)}</td><td><span class="tag ${t.type==='in'?'t-grn':'t-red'}">${t.type==='in'?'دخل':'مصروف'}</span></td><td>${esc(t.cat||'')}</td><td>${esc(t.desc||'')}</td><td class="${t.type==='in'?'pos':'neg'}"><b>${t.type==='in'?'+':'−'}${money(t.amount)}</b></td><td style="white-space:nowrap"><button class="btn sm" data-a="t-edit" data-id="${t.id}">تعديل</button> <button class="btn sm del" data-a="t-del" data-id="${t.id}">حذف</button></td></tr>`).join('');
+  return`<div class="row"><h2 class="grow" style="margin:0">الدخل والمصاريف</h2>
+    <input type="month" id="mm" value="${esc(mMonth)}" style="width:auto"><button class="btn" data-a="m-all">كل الشهور</button>
+    <button class="btn pri" data-a="t-in">+ دخل</button><button class="btn" data-a="t-out">+ مصروف</button></div>
+  <div class="cards"><div class="card"><small>إجمالي الدخل</small><b class="pos">${money(inc)}</b></div><div class="card"><small>إجمالي المصاريف</small><b class="neg">${money(exp)}</b></div><div class="card"><small>الصافي</small><b class="${inc-exp>=0?'pos':'neg'}">${money(inc-exp)}</b></div></div>
+  <div class="tbl">${all.length?`<table><thead><tr><th>التاريخ</th><th>النوع</th><th>التصنيف</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">لا توجد حركات في هذه الفترة.</div>'}</div>`;
+}
+
+/* ---------- الرئيسية ---------- */
+function renderHome(){
+  const al=[];
+  data.cars.forEach(c=>{
+    [['oil','غيار الزيت','🛢️'],['gear','الكمبيالة','⚙️']].forEach(([k,l,ic])=>{
+      const n=daysTo(c[k]);
+      if(n!==null&&n<=14)al.push({n:n-1000,ic,t:`${l} — ${c.name} (${c.plate}): ${n<0?'متأخر '+(-n)+' يوم':n===0?'اليوم':'بعد '+n+' يوم'}`,cls:n<=0?'t-red':'t-amb'});
+    });
+  });
+  data.rentals.filter(r=>!r.returned).forEach(r=>{
+    const c=carLabel(carById(r.carId)),s=rStatus(r);
+    if(s==='late')al.push({n:-2000,ic:'⏰',t:`تأخر تسليم: ${r.renter} — ${c} (كان الموعد ${fmtDT(r.end)})`,cls:'t-red'});
+    const ds=daysTo(r.start),de=daysTo(r.end);
+    if(s==='soon'&&ds<=3)al.push({n:ds,ic:'🔑',t:`استلام ${ds===0?'اليوم':'بعد '+ds+' يوم'}: ${r.renter} — ${c} (${fmtDT(r.start)})`,cls:'t-acc'});
+    if(s==='active'&&de<=3)al.push({n:de,ic:'↩️',t:`تسليم ${de===0?'اليوم':'بعد '+de+' يوم'}: ${r.renter} — ${c} (${fmtDT(r.end)})`,cls:'t-acc'});
+  });
+  al.sort((a,b)=>a.n-b.n);
+  const mo=todayStr().slice(0,7);
+  const inc=data.tx.filter(t=>t.type==='in'&&t.date.startsWith(mo)).reduce((s,t)=>s+num(t.amount),0);
+  const exp=data.tx.filter(t=>t.type==='out'&&t.date.startsWith(mo)).reduce((s,t)=>s+num(t.amount),0);
+  const owed=data.rentals.reduce((s,r)=>s+due(r),0);
+  const rented=data.cars.filter(carRented).length;
+  return`<h2>نظرة عامة</h2>
+  <div class="cards">
+   <div class="card"><small>السيارات المؤجرة الآن</small><b>${rented} / ${data.cars.length}</b></div>
+   <div class="card"><small>مبالغ مستحقة على المستأجرين</small><b class="${owed?'neg':''}">${money(owed)}</b></div>
+   <div class="card"><small>دخل هذا الشهر</small><b class="pos">${money(inc)}</b></div>
+   <div class="card"><small>مصاريف هذا الشهر</small><b class="neg">${money(exp)}</b></div>
+  </div>
+  <h2>تنبيهات</h2>
+  <div class="alerts">${al.length?al.map(a=>`<div class="al"><span>${a.ic}</span><span class="grow">${esc(a.t)}</span></div>`).join(''):'<div class="empty card">لا توجد تنبيهات حالياً 👌</div>'}</div>`;
+}
+
+/* ---------- الواجهة ---------- */
+const TABS=[['home','الرئيسية'],['cars','السيارات'],['rentals','الحجوزات'],['money','الدخل والمصاريف']];
+let tab=(location.hash||'#home').slice(1);if(!TABS.some(t=>t[0]===tab))tab='home';
+function render(){
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-id="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+  const f=document.activeElement;if(f&&f.id==='mm'&&document.querySelector('.ov'))return;
+  $('#main').innerHTML=({home:renderHome,cars:renderCars,rentals:renderRentals,money:renderMoney})[tab]();
+  // $('#mode').textContent=dbh?'':'الحفظ على هذا المتصفح فقط';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  const car=data.cars.find(x=>x.id===id),r=data.rentals.find(x=>x.id===id),t=data.tx.find(x=>x.id===id);
+  if(a==='tab'){tab=id;try{location.hash=id}catch(_){}render()}
+  else if(a==='car-add')carForm();
+  else if(a==='car-edit')carForm(car);
+  else if(a==='car-oil')openForm({title:'تم غيار الزيت — '+car.name,okText:'حفظ',init:{oil:car.oil,cost:''},fields:[{k:'oil',label:'موعد غيار الزيت القادم',type:'date'},{k:'cost',label:'تكلفة الغيار (اختياري، تُسجَّل كمصروف)',type:'number',step:'0.5'}],onSave:async o=>{await put('cars',{...car,oil:o.oil});if(num(o.cost)>0)await put('tx',{id:uid(),type:'out',date:todayStr(),amount:num(o.cost),cat:'زيت',desc:'غيار زيت — '+car.name+' '+car.plate})}});
+  else if(a==='car-del'){if(data.rentals.some(x=>x.carId===id&&!x.returned)){toast('عليها حجوزات غير منتهية');return}if(confirmDel(b))await del('cars',id)}
+  else if(a==='r-add')rentalForm();
+  else if(a==='r-edit')rentalForm(r);
+  else if(a==='r-pay')payForm(r);
+  else if(a==='r-ret')await put('rentals',{...r,returned:true});
+  else if(a==='r-del'){if(confirmDel(b))await del('rentals',id)}
+  else if(a==='rf'){rFilter=id;render()}
+  else if(a==='t-in')txForm('in');
+  else if(a==='t-out')txForm('out');
+  else if(a==='t-edit')txForm(t.type,t);
+  else if(a==='t-del'){if(confirmDel(b)){if(t.rentalId){const rr=data.rentals.find(x=>x.id===t.rentalId);if(rr)await put('rentals',{...rr,paid:Math.max(0,num(rr.paid)-num(t.amount))})}await del('tx',id)}}
+  else if(a==='m-all'){mMonth='';render()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='mm'){mMonth=e.target.value;render()}});
+/* تأكيد الحذف بضغطتين (لأن confirm غير متاح) */
+let armed=null;
+function confirmDel(b){
+  if(armed===b)return true;
+  if(armed){armed.textContent=armed.dataset.t;armed.classList.remove('pri')}
+  armed=b;b.dataset.t=b.textContent;b.textContent='تأكيد؟';
+  setTimeout(()=>{if(armed===b){b.textContent=b.dataset.t;armed=null}},3000);
+  return false;
+}
+
+render();
+(async()=>{
+  let h=null;try{h=await window.claude?.use?.('db')}catch(e){}
+  if(!h){lsLoad();render();return}
+  dbh=h;
+  for(const k of Object.keys(COL)){
+    h.collection(COL[k]).onSnapshot(s=>{data[k]=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+  }
+  render();
+})();
+</script>
+</body>
+</html>
